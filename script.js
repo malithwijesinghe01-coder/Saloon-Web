@@ -2,7 +2,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // === Navigation Scroll Effect ===
     const navbar = document.getElementById('navbar');
     const heroSection = document.getElementById('home');
-    
+
     window.addEventListener('scroll', () => {
         if (window.scrollY > 50) {
             navbar.classList.add('scrolled', 'bg-white/95', 'shadow-md');
@@ -47,10 +47,10 @@ document.addEventListener('DOMContentLoaded', () => {
         slides.forEach((slide, i) => {
             if (i === currentSlide) {
                 slide.classList.replace('opacity-0', 'opacity-100');
-                slide.classList.add('z-10');
+                slide.classList.add('z-10', 'active');
             } else {
                 slide.classList.replace('opacity-100', 'opacity-0');
-                slide.classList.remove('z-10');
+                slide.classList.remove('z-10', 'active');
             }
         });
 
@@ -128,4 +128,55 @@ document.addEventListener('DOMContentLoaded', () => {
         el.classList.add('opacity-0'); // Ensure hidden initially for animation
         observer.observe(el);
     });
+    // === Services Interaction ===
+    function initInteractiveSection(containerId, itemClass, imageId) {
+        const container = document.getElementById(containerId);
+        const image = document.getElementById(imageId);
+
+        if (!container || !image) return;
+
+        const items = container.querySelectorAll(itemClass);
+        if (!items.length) return;
+
+        items.forEach(item => {
+            item.addEventListener('click', () => {
+                const newSrc = item.getAttribute('data-image');
+                if (!newSrc) return;
+
+                image.style.opacity = '0';
+                setTimeout(() => {
+                    image.src = newSrc;
+                    image.style.opacity = '1';
+                }, 300);
+
+                items.forEach(i => {
+                    i.classList.remove('active', 'border-gold-500', 'bg-white/5');
+                    i.classList.add('border-transparent', 'bg-transparent');
+
+                    const title = i.querySelector('h4');
+                    // Reset to inactive color (assuming gray-300 for dark mode, or gray-400)
+                    // The services section uses text-gray-300 for inactive
+                    if (title) {
+                        title.classList.remove('text-white');
+                        title.classList.add('text-gray-300');
+                    }
+                });
+
+                item.classList.remove('border-transparent', 'bg-transparent');
+                item.classList.add('active', 'border-gold-500', 'bg-white/5');
+
+                const activeTitle = item.querySelector('h4');
+                if (activeTitle) {
+                    activeTitle.classList.remove('text-gray-300');
+                    activeTitle.classList.add('text-white');
+                }
+            });
+        });
+    }
+
+    // Initialize all sections
+    initInteractiveSection('services', '.service-item', 'service-image');
+    initInteractiveSection('team', '.team-item', 'team-image');
+    initInteractiveSection('gallery', '.gallery-item-interactive', 'gallery-image');
+    initInteractiveSection('about', '.about-item', 'about-image');
 });
